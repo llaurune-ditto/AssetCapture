@@ -8,17 +8,20 @@ struct Asset: Codable {
     var notes: String
     var createdAt: String
     var deviceId: String
-    var photoJpegBase64: String?
+    var photoJpegBase64s: [String]?
 
     enum CodingKeys: String, CodingKey {
         case id = "_id"
-        case nsn, condition, notes, createdAt, deviceId, photoJpegBase64
+        case nsn, condition, notes, createdAt, deviceId, photoJpegBase64s
     }
 
-    var photo: UIImage? {
-        guard let b64 = photoJpegBase64,
-              let data = Data(base64Encoded: b64) else { return nil }
-        return UIImage(data: data)
+    var photo: UIImage? { photos.first }
+
+    var photos: [UIImage] {
+        (photoJpegBase64s ?? []).compactMap {
+            guard let data = Data(base64Encoded: $0) else { return nil }
+            return UIImage(data: data)
+        }
     }
 
     var conditionEnum: Constants.Condition {

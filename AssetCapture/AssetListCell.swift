@@ -45,7 +45,7 @@ final class AssetListCell: UITableViewCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        selectionStyle = .none
+        selectionStyle = .default
 
         [thumbnailView, nsnLabel, conditionBadge, dateLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false

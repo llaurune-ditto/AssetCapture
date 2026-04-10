@@ -108,4 +108,9 @@ extension AssetListViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         AssetListCell.height
     }
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+    let asset = dittoManager.assets[indexPath.row]
+    navigationController?.pushViewController(AssetDetailViewController(asset: asset), animated: true)
+    }
+
 }

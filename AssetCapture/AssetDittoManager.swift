@@ -85,33 +85,52 @@ final class AssetDittoManager {
 
     // MARK: - Insert
 
-    func insertAsset(nsn: String, condition: String, notes: String, image: UIImage?) {
-        var doc: [String: Any] = [
-            "_id":       UUID().uuidString,
-            "nsn":       nsn,
-            "condition": condition,
-            "notes":     notes,
-            "createdAt": ISO8601DateFormatter().string(from: Date()),
-            "deviceId":  UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
-        ]
+    func insertAsset(nsn: String, condition: String, notes: String, images: [UIImage]) {
+    var doc: [String: Any] = [
+        "_id":       UUID().uuidString,
+        "nsn":       nsn,
+        "condition": condition,
+        "notes":     notes,
+        "createdAt": ISO8601DateFormatter().string(from: Date()),
+        "deviceId":  UIDevice.current.identifierForVendor?.uuidString ?? "unknown"
+    ]
 
-        if let img = image {
-            let thumb = img.resizedTo(maxDimension: 640)
-            doc["photoJpegBase64"] = thumb.jpegData(compressionQuality: 0.65)?.base64EncodedString()
-        }
-
-        Task {
-            do {
-                try await ditto.store.execute(
-                    query: "INSERT INTO assets DOCUMENTS (:doc)",
-                    arguments: ["doc": doc]
-                )
-            } catch {
-                let msg = (error as? DittoSwiftError)?.errorDescription ?? error.localizedDescription
-                print("insertAsset error: \(msg)")
-            }
+    if !images.isEmpty {
+        doc["photoJpegBase64s"] = images.compactMap {
+            $0.resizedTo(maxDimension: 640).jpegData(compressionQuality: 0.65)?.base64EncodedString()
         }
     }
+
+    Task {
+        do {
+            try await ditto.store.execute(
+                query: "INSERT INTO assets DOCUMENTS (:doc)",
+                arguments: ["doc": doc]
+            )
+        } catch {
+            let msg = (error as? DittoSwiftError)?.errorDescription ?? error.localizedDescription
+            print("insertAsset error: \(msg)")
+        }
+    }
+}
+func updateAsset(_ asset: Asset, images: [UIImage]) {
+    let photoStrings: [String] = images.compactMap {
+        $0.resizedTo(maxDimension: 640).jpegData(compressionQuality: 0.65)?.base64EncodedString()
+    }
+    Task {
+        do {
+            try await ditto.store.execute(
+                query: "UPDATE assets SET nsn = :nsn, condition = :condition, notes = :notes, photoJpegBase64s = :photos WHERE _id = :id",
+                arguments: ["nsn": asset.nsn, "condition": asset.condition, "notes": asset.notes, "photos": photoStrings, "id": asset.id]
+            )
+        } catch {
+            let msg = (error as? DittoSwiftError)?.errorDescription ?? error.localizedDescription
+            print("updateAsset error: \(msg)")
+        }
+    }
+}
+
+
 
     // MARK: - Info view
 
