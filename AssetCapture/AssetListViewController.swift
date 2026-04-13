@@ -104,13 +104,29 @@ extension AssetListViewController: UITableViewDataSource {
 
 // MARK: - UITableViewDelegate
 
+// MARK: - UITableViewDelegate
+
 extension AssetListViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         AssetListCell.height
     }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-    let asset = dittoManager.assets[indexPath.row]
-    navigationController?.pushViewController(AssetDetailViewController(asset: asset), animated: true)
+        let asset = dittoManager.assets[indexPath.row]
+        navigationController?.pushViewController(AssetDetailViewController(asset: asset), animated: true)
     }
 
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath)
+    -> UISwipeActionsConfiguration? {
+        let action = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, done in
+            guard let self else { done(false); return }
+            let id = self.dittoManager.assets[indexPath.row].id
+            self.dittoManager.deleteAsset(id: id)
+            done(true)
+        }
+        action.image = UIImage(systemName: "trash")
+        return UISwipeActionsConfiguration(actions: [action])
+    }
 }
+
